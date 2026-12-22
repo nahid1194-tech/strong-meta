@@ -1342,8 +1342,8 @@
   const PLATFORM_CONFIG = {
     "Adobe Stock":{
       hasTitle:true, hasDescription:false, hasCategory:true,
-      titleMax:250, titleDefault:70, kwMin:5, kwMax:50, kwDefault:40,
-      hint:'Adobe Stock: title uses the selected character limit and always ends at a complete word; Keywords uses the exact count selected, up to 50. Note: Adobe currently recommends keeping titles around 70 characters.'
+      titleMax:300, titleDefault:70, kwMin:5, kwMax:49, kwDefault:40,
+      hint:'Adobe Stock: title 70–300 characters selectable (Adobe recommends 70), without commas; up to 49 keywords or short phrases, most important first.'
     },
     "Shutterstock":{
       hasTitle:false, hasDescription:true, hasCategory:true,
@@ -1352,7 +1352,7 @@
     },
     "Magnific":{
       hasTitle:true, hasDescription:false, hasCategory:false,
-      titleMax:200, titleDefault:70, kwMin:5, kwMax:50, kwDefault:40,
+      titleMax:300, titleDefault:70, kwMin:5, kwMax:50, kwDefault:40,
       hint:'Per Magnific\'s contributor CSV guide: just Title + Keywords — no category needed. The CSV export uses semicolon-separated columns, exactly as Magnific\'s format requires.'
     },
     "Vecteezy":{
@@ -1517,7 +1517,7 @@
       const f = document.createElement('div');
       f.className = 'field';
       f.innerHTML = '<div class="field-label">Title Length <span class="val" id="titleLenVal"></span></div>'+
-        '<input type="range" id="titleLen" min="20" max="'+cfg.titleMax+'" value="'+(cfg.titleDefault||cfg.titleMax)+'">';
+        '<input type="range" id="titleLen" min="'+Math.min(70,cfg.titleMax)+'" max="'+cfg.titleMax+'" value="'+(cfg.titleDefault||cfg.titleMax)+'">';
       wrap.appendChild(f);
     }
     if(cfg.hasDescription){
@@ -4093,7 +4093,7 @@
     // perceive true alpha transparency anyway.
     let backgroundFact = '';
     if(f.bgType === 'transparent'){
-      backgroundFact = '- VERIFIED FACT: this image has a genuinely transparent background (confirmed programmatically, not a guess). You MUST reflect this — mention it in both the title and description (e.g. "isolated on transparent background" or "cutout with transparent background") and include keywords like "isolated", "transparent", "cutout", "png".\n';
+      backgroundFact = '- VERIFIED FACT: this image has a genuinely transparent background (confirmed programmatically, not a guess). You MUST reflect this — mention it in both the title and description (e.g. "isolated on transparent background" or "cutout with transparent background") and include keywords like "isolated", "transparent background", "cutout".\n';
     }else if(f.bgType === 'white'){
       backgroundFact = '- VERIFIED FACT: this image has a plain solid white background (confirmed programmatically, not a guess). You MUST reflect this — mention it in both the title and description (e.g. "isolated on white background") and include keywords like "isolated", "white", "cutout", "studio".\n';
     }
@@ -4119,6 +4119,8 @@
     p += '- The title must not contain periods (.) and must end at a complete word and phrase. Do not leave trailing connectors such as "and", "or", "with", "of", "to", "in", "on", or "for".\n';
     p += '- Don\'t use overly technical/gear-heavy terms, and don\'t mention any trademark/brand/IP, artist name, or real person\'s name.\n';
     p += '- Never start with filler like \"A photo of\", \"An image of\", \"This is a picture of\", \"Image showing\", or similar. Don\'t use ALL CAPS, exclamation marks, or periods. The title MUST contain no periods (.) anywhere. The title MUST end as a complete grammatical phrase: never leave a trailing \"and\", \"or\", \"with\", \"of\", \"to\", \"in\", \"on\", \"for\", \"the\", \"a\", or \"an\". If the character limit would cut the sentence, remove the last incomplete clause instead of ending with a dangling connector.\n';
+    p += '- Do not use commas in the title.\n';
+    p += '- Never use artist names, real known people, or fictional character names in the title or keywords.\n';
     p += 'DESCRIPTION rules (for Shutterstock — a separate field from the title, not just the title repeated):\n';
     p += '- Write one complete, unique, detailed sentence or phrase — never just a list of keywords, and don\'t just repeat the title verbatim.\n';
     p += '- Never start with filler like "A photo of", "An image of", "This is a picture of", or similar.\n';
@@ -4126,13 +4128,14 @@
     p += '- Where relevant, weave in specific lighting, background, focus/depth of field, camera angle, and movement — but don\'t use any links, specific camera/lens model names, or trademarks, and don\'t repeat any word or phrase.\n';
     p += '- Keep it to approximately '+descLen+' characters.\n';
     p += 'KEYWORDS rules (ONE shared list used across Adobe Stock, Shutterstock, Magnific, and Vecteezy):\n';
-    p += '- KEYWORD COUNT CONTROL: The user selected exactly '+kwCount+' keywords. Return EXACTLY '+kwCount+' unique, relevant keywords. Count the final array before responding. If there are too many, remove the weakest; if there are too few, add additional relevant single-word keywords supported by the image. Never use filler just to reach the number.\n';
+    p += '- KEYWORD COUNT CONTROL: The user selected exactly '+kwCount+' keywords. Return EXACTLY '+kwCount+' unique, relevant keywords. Count the final array before responding. If there are too many, remove the weakest; if there are too few, add additional relevant keywords supported by the image. Never use filler just to reach the number.\n';
     p += '- Order matters: the first 5-10 keywords must be the single most relevant, primary search terms a buyer would actually type — put those before anything broader.\n';
     p += '- Build a balanced keyword list from: (1) exact main subject and action, (2) important visible objects/people, (3) setting and environment, (4) visual medium/style where relevant, and (5) accurate concepts or use cases supported by the image.\n';
     p += '- Put the strongest buyer search terms first. The first 10 should closely match the main subject, action, and defining details; include important title concepts near the beginning.\n';
     p += '- Prefer concise single-word keywords, but use a short multi-word phrase when it is a genuine, commonly searched concept that loses meaning if split (for example: "pumpkin soup", "healthy eating", "online chat", "social media", "message bubble"). Do not combine many unrelated terms into one phrase.\n';
     p += '- Include relevant visual details such as dominant color, material, composition, lighting, background, camera angle, or focus only when useful for search and genuinely visible. For photos, include accurate scene/action/concept terms; for illustrations and vectors, include the correct medium and visual style.\n';
     p += '- Think like a buyer — choose words and short phrases someone would actually search for to find this exact asset. Do not add broad concepts just to fill the count.\n';
+    p += '- Include the important words and concepts from the title within the first 10 keywords.\n';
     p += '- Only give keywords directly relevant to the image. Use each keyword only once, never repeat a keyword, and don\'t include any trademark/brand/personal info.\n';
     p += '- Write everything in a single language (English) — don\'t mix multiple languages.\n';
     if(negOn && negWords.trim()) p += '- Don\'t use these words anywhere: '+negWords+'\n';
@@ -4256,7 +4259,8 @@
     const seen = new Set();
     const add = (value)=>{
       const w = String(value || '').trim().replace(/^[,.;:]+|[,.;:]+$/g,'');
-      if(!w || /\s/.test(w) || w.length > 30) return;
+      if(!w || w.split(/\s+/).length > 3 || w.length > 50) return;
+      if(/^(a|an|the|and|or|of|to|in|on|at|by|as|with|without|for|from|is|are|its|his|her)$/i.test(w)) return;
       const key = w.toLowerCase();
       if(seen.has(key)) return;
       seen.add(key);
@@ -4279,7 +4283,7 @@
     const rawDescription = applyPrefixSuffix(json.description||'');
     const titleLimit = Number(document.getElementById('titleLen')?.value || PLATFORM_CONFIG['Adobe Stock'].titleDefault);
     const keywordTarget = Number(document.getElementById('kwCount')?.value || PLATFORM_CONFIG[state.platform].kwDefault);
-    const title = fitWholeWords(rawTitle, titleLimit);
+    const title = fitWholeWords(state.platform === 'Adobe Stock' ? rawTitle.replace(/\s*,\s*/g,' ') : rawTitle, titleLimit);
     const description = rawDescription;
     const keywords = enforceKeywordCount(json.keywords, keywordTarget, title, description);
     return {
@@ -4357,6 +4361,7 @@
         f.quality = state.platform === 'Shutterstock' ? f.qualityShutter : f.qualityAdobe;
         f.qualityBreakdown = state.platform === 'Shutterstock' ? f.qualityBreakdownShutter : f.qualityBreakdownAdobe;
         f.status = 'done';
+        f.metadataStatus = 'idle';
         state.exportedSinceLastGenerate = false;
       }else{
         const promptText = buildPromptPrompt();
@@ -4610,6 +4615,24 @@
 
   function utf8Bytes(text){ return new TextEncoder().encode(text); }
 
+  function embedMetaFor(f){
+    const r=f.result||{};
+    const title=String(r.title||r.description||'').trim();
+    return {
+      title,
+      description:String(r.description||title).trim(),
+      keywords:(Array.isArray(r.keywords)?r.keywords:[]).map(k=>String(k||'').trim()).filter(Boolean)
+    };
+  }
+
+  // Detect the real format from the file bytes; extensions can be wrong.
+  function embedBytes(bytes,meta){
+    const xmp=createXmpPacket(meta);
+    if(bytes[0]===0xFF && bytes[1]===0xD8) return insertXmpIntoJpeg(bytes,xmp,meta);
+    if(bytes[0]===0x89 && bytes[1]===0x50) return insertXmpIntoPng(bytes,xmp);
+    return injectEpsXmp(bytes,xmp);
+  }
+
   function createXmpPacket(metadata){
     const title=String(metadata.title||'').trim();
     const description=String(metadata.description||'').trim();
@@ -4674,9 +4697,77 @@
     out.set(id,4); out.set(x,4+id.length); return out;
   }
 
-  function insertXmpIntoJpeg(bytes,xmp){
-    const cleaned=removeExistingXmpSegments(bytes), seg=createXmpApp1Segment(xmp);
-    return concatUint8Arrays([cleaned.slice(0,2),seg,cleaned.slice(2)]);
+  // IPTC (APP13): many stock sites and older apps read this instead of XMP.
+  function iptcDataset(record,tag,data){
+    return concatUint8Arrays([new Uint8Array([0x1C,record,tag,(data.length>>8)&255,data.length&255]),data]);
+  }
+  function iptcText(value,maxBytes){
+    let text=String(value||'').trim();
+    while(utf8Bytes(text).length>maxBytes) text=Array.from(text).slice(0,-1).join('');
+    return utf8Bytes(text);
+  }
+  function createIptcApp13(meta,oldPayload){
+    const header=utf8Bytes('Photoshop 3.0\0'), kept=[], oldSets=[];
+    // Keep other Photoshop resources and other IPTC fields (author, copyright...).
+    if(oldPayload){
+      let p=header.length;
+      while(p+12<=oldPayload.length && String.fromCharCode(...oldPayload.slice(p,p+4))==='8BIM'){
+        const id=(oldPayload[p+4]<<8)|oldPayload[p+5];
+        let q=p+6+((1+oldPayload[p+6]+1)&~1);
+        const size=((oldPayload[q]<<24)|(oldPayload[q+1]<<16)|(oldPayload[q+2]<<8)|oldPayload[q+3])>>>0;
+        q+=4;
+        const end=q+size+(size&1);
+        if(id===0x0404){
+          let i=q;
+          while(i+5<=q+size && oldPayload[i]===0x1C){
+            const rec=oldPayload[i+1], tag=oldPayload[i+2], len=(oldPayload[i+3]<<8)|oldPayload[i+4];
+            if(len&0x8000) break;
+            if(rec===2 && ![0,5,25,120].includes(tag)) oldSets.push(oldPayload.slice(i,i+5+len));
+            i+=5+len;
+          }
+        }else if(id!==0x0425){
+          kept.push(oldPayload.slice(p,end));
+        }
+        p=end;
+      }
+    }
+    const sets=[
+      iptcDataset(1,90,new Uint8Array([0x1B,0x25,0x47])), // UTF-8
+      iptcDataset(2,0,new Uint8Array([0,4])),
+      iptcDataset(2,5,iptcText(meta.title,64)),
+      ...meta.keywords.map(k=>iptcDataset(2,25,iptcText(k,64))),
+      iptcDataset(2,120,iptcText(meta.description,2000)),
+      ...oldSets
+    ];
+    const iim=concatUint8Arrays(sets);
+    const resource=concatUint8Arrays([utf8Bytes('8BIM'),new Uint8Array([4,4,0,0]),writeUint32BE(iim.length),iim,new Uint8Array(iim.length&1)]);
+    const payload=concatUint8Arrays([header,resource,...kept]);
+    const len=payload.length+2;
+    if(len>65535) throw new Error('Metadata is too large for a JPEG APP13 segment');
+    return concatUint8Arrays([new Uint8Array([0xFF,0xED,(len>>8)&255,len&255]),payload]);
+  }
+
+  function insertXmpIntoJpeg(bytes,xmp,meta){
+    const cleaned=removeExistingXmpSegments(bytes), head=[cleaned.slice(0,2)], rest=[];
+    const sig='Photoshop 3.0\0';
+    let offset=2, oldPayload=null, insertAt=0;
+    while(offset+4<=cleaned.length && cleaned[offset]===0xFF){
+      const marker=cleaned[offset+1];
+      if(marker===0xDA || marker===0xD9) break;
+      if(marker===0xFF){offset++;continue;}
+      const end=offset+2+((cleaned[offset+2]<<8)|cleaned[offset+3]);
+      const segment=cleaned.slice(offset,end);
+      if(marker===0xED && String.fromCharCode(...segment.slice(4,4+sig.length))===sig){
+        oldPayload=segment.slice(4);
+      }else{
+        rest.push(segment);
+        // JFIF (APP0) and EXIF must stay at the start of the file.
+        if(insertAt===rest.length-1 && (marker===0xE0 || marker===0xE1)) insertAt=rest.length;
+      }
+      offset=end;
+    }
+    rest.splice(insertAt,0,createXmpApp1Segment(xmp),createIptcApp13(meta,oldPayload));
+    return concatUint8Arrays([...head,...rest,cleaned.slice(offset)]);
   }
 
   const PNG_SIGNATURE=new Uint8Array([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A]);
@@ -4773,14 +4864,15 @@
   }
 
   function injectEpsXmp(bytes,xmpString){
-    const decoder=new TextDecoder('utf-8',{fatal:false});
-    const text=decoder.decode(bytes);
+    // One character per byte, so binary data inside the EPS is not damaged.
+    const toBinary=data=>{let out='';for(let i=0;i<data.length;i+=32768) out+=String.fromCharCode.apply(null,data.subarray(i,i+32768));return out;};
+    const text=toBinary(bytes);
     if(bytes.length>=4 && bytes[0]===0xC5 && bytes[1]===0xD0 && bytes[2]===0xD3 && bytes[3]===0xC6) throw new Error('Binary EPS wrapper detected. Save/export the EPS as ASCII/Text EPS before embedding metadata.');
     if(!/^%!PS-Adobe/i.test(text.trimStart())) throw new Error('Invalid EPS/PostScript file');
 
     // Remove a previous Strong Meta block if present.
     let cleaned=text.replace(/%SM_XMP_BEGIN[\s\S]*?%SM_XMP_FINISH\s*/g,'');
-    const block=createEpsXmpBlock(xmpString);
+    const block=createEpsXmpBlock(toBinary(utf8Bytes(xmpString)));
     // Adobe XMP for PostScript/EPS uses the DSC marker before %%EndComments.
     // Keep the actual XMP packet near the beginning (MainFirst) and keep the
     // marker itself inside the DSC header so metadata-aware applications can
@@ -4796,7 +4888,7 @@
     }else{
       out=marker+block+cleaned;
     }
-    return new TextEncoder().encode(out);
+    return Uint8Array.from(out,c=>c.charCodeAt(0));
   }
 
   async function embedMetadataForFile(f){
@@ -4807,15 +4899,8 @@
     try{
       f.metadataStatus='loading'; f.metadataError=''; renderResults(); updateToolbar();
       const bytes=new Uint8Array(await f.file.arrayBuffer());
-      const xmp=createXmpPacket({title:f.result.title||'',description:f.result.description||'',keywords:Array.isArray(f.result.keywords)?f.result.keywords:[]});
-      let embeddedBytes,mimeType;
-      if(isJpegFile(f.file)){
-        embeddedBytes=insertXmpIntoJpeg(bytes,xmp); mimeType='image/jpeg';
-      }else if(isPngFile(f.file)){
-        embeddedBytes=insertXmpIntoPng(bytes,xmp); mimeType='image/png';
-      }else{
-        embeddedBytes=injectEpsXmp(bytes,xmp); mimeType='application/postscript';
-      }
+      const embeddedBytes=embedBytes(bytes,embedMetaFor(f));
+      const mimeType=isJpegFile(f.file)?'image/jpeg':isPngFile(f.file)?'image/png':'application/postscript';
       const outputName=downloadEmbeddedFile(new Blob([embeddedBytes],{type:mimeType}),f.name);
       f.metadataStatus='done'; f.metadataError=''; f.metadataOutputName=outputName;
       renderResults(); updateToolbar(); showToast(`Metadata embedded successfully: ${outputName}`);
@@ -4863,11 +4948,7 @@
         try{
           f.metadataStatus='loading'; f.metadataError=''; renderResults(); updateToolbar();
           const bytes=new Uint8Array(await f.file.arrayBuffer());
-          const xmp=createXmpPacket({title:f.result.title||'',description:f.result.description||'',keywords:Array.isArray(f.result.keywords)?f.result.keywords:[]});
-          let embeddedBytes;
-          if(isJpegFile(f.file)) embeddedBytes=insertXmpIntoJpeg(bytes,xmp);
-          else if(isPngFile(f.file)) embeddedBytes=insertXmpIntoPng(bytes,xmp);
-          else embeddedBytes=injectEpsXmp(bytes,xmp);
+          const embeddedBytes=embedBytes(bytes,embedMetaFor(f));
           const outputName=safeZipName(getEmbeddedOutputName(f.name));
           zipEntries.push({name:outputName,bytes:embeddedBytes});
           f.metadataStatus='done'; f.metadataError=''; f.metadataOutputName=outputName; succeeded++;
@@ -4928,8 +5009,8 @@
         // limited to 70 characters. Trim at a complete word only at export
         // time so the generated metadata itself is not unexpectedly altered.
         done.forEach(f=>{
-          const exportTitle=fitWholeWords(f.result.title||'',70);
-          const exportKeywords=(f.result.keywords||[]).slice(0,50);
+          const exportTitle=fitWholeWords((f.result.title||'').replace(/\s*,\s*/g,' '),70);
+          const exportKeywords=(f.result.keywords||[]).slice(0,49);
           rows.push([f.name, exportTitle, exportKeywords.join(', '), f.result.category||'']);
         });
       }else{
