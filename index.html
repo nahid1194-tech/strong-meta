@@ -1391,6 +1391,11 @@
       if(raw){
         const arr = JSON.parse(raw);
         if(Array.isArray(arr)) state.apiKeys = arr;
+        // Repair new-style Gemini keys that were saved as another provider.
+        state.apiKeys.forEach(k=>{
+          if(/^AQ\./.test(k.key) && k.provider!=='gemini'){ k.provider='gemini'; k.status='ok'; k.lastError=null; }
+          k.cooldownUntil=0; k.modelCooldowns={};
+        });
       }
     }catch(e){ /* nothing saved yet, or storage unavailable */ }
     try{
@@ -2615,13 +2620,13 @@
   // with "sk-"; anything else defaults to Mistral (its keys have no fixed
   // recognizable prefix).
   function detectProvider(key){
-    if(/^AIzaSy/i.test(key)) return 'gemini';
+    if(/^(AIza|AQ\.)/.test(key)) return 'gemini';
     if(/^sk-/i.test(key)) return 'openai';
     return 'mistral';
   }
   document.getElementById('apiModalAdd').onclick = async ()=>{
     const field = document.getElementById('apiKeyInputField');
-    const val = field.value.trim();
+    const val = field.value.trim().replace(/^["']+|["']+$/g,'');
     const provider = detectProvider(val);
     if(!val){ showToast('Enter a key'); return; }
     if(state.apiKeys.some(k=>k.key===val)){ showToast('This key has already been added'); return; }
@@ -3694,27 +3699,25 @@
   //   respond much quicker per-request, independent of thinking budget.
   //   Heavier models are kept as fallbacks for when lite models are
   //   rate-limited, but are no longer tried first.
+  // Free-tier Gemini models (checked December 2026). When one hits its limit,
+  // the next one is used automatically.
   const GEMINI_MODELS_QUALITY = [
-    'gemini-3.7-flash',       // newest, strongest Flash-tier model (released Aug 13, 2026)
-    'gemini-3.6-flash',       // previous-gen Flash, still strong, generous free tier
-    'gemini-2.5-pro',         // most capable reasoning, but the smallest free quota
-    'gemini-3.5-flash',
-    'gemini-2.5-flash',
+    'gemini-4-hydrogen',
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
     'gemini-3-flash-preview',
-    'gemini-3.1-flash-lite',
     'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
     'gemini-2.5-flash-lite'
   ];
   const GEMINI_MODELS_SPEED = [
-    'gemini-2.5-flash-lite',  // fastest, highest free quota
     'gemini-3.5-flash-lite',
     'gemini-3.1-flash-lite',
+    'gemini-2.5-flash-lite',
     'gemini-3-flash-preview',
-    'gemini-2.5-flash',
-    'gemini-3.5-flash',
     'gemini-3.6-flash',
-    'gemini-3.7-flash',
-    'gemini-2.5-pro'          // heaviest/slowest, kept only as a last-resort fallback
+    'gemini-3.8-flash',
+    'gemini-4-hydrogen'
   ];
   function currentGeminiModels(){
     return state.thinkingLevel === 'high' ? GEMINI_MODELS_QUALITY : GEMINI_MODELS_SPEED;
@@ -3724,7 +3727,7 @@
 
   async function callGeminiRaw(apiKey, base64, mimeType, promptText, schema, model, signal){
     model = model || currentGeminiModels()[0];
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(apiKey);
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent';
     // Let the model actually "think" through the image before answering,
     // instead of pattern-matching to a quick first guess — this is what
     // catches secondary/small details, not just the obvious main subject.
@@ -3733,17 +3736,19 @@
     // error, so pick based on the model name. User-controlled via the
     // "Thinking Level" toggle in the sidebar: 'high' = deepest reasoning,
     // most accurate, slowest; 'low' = quick response, fastest batches.
+    // 2.5 models take thinkingBudget; newer models take thinkingLevel.
+    const legacy = model.startsWith('gemini-2.5');
     const thinkingConfig = state.thinkingLevel === 'high'
-      ? (model.startsWith('gemini-3') ? { thinkingLevel: 'high' } : { thinkingBudget: -1 })
-      : (model.startsWith('gemini-3') ? { thinkingLevel: 'low' } : { thinkingBudget: 1024 });
+      ? (legacy ? { thinkingBudget: -1 } : { thinkingLevel: 'high' })
+      : (legacy ? { thinkingBudget: 1024 } : { thinkingLevel: 'low' });
     const body = {
       contents:[{ parts:[ {text:promptText}, {inline_data:{mime_type:mimeType, data:base64}} ] }],
       // Low temperature on purpose: this is a factual "describe exactly what\'s
       // in this image" task, not creative writing. A high temperature was
       // making titles/keywords drift away from what\'s actually visible.
-      generationConfig:{ responseMimeType:'application/json', responseSchema:schema, temperature:0.2, thinkingConfig:thinkingConfig }
+      generationConfig:{ responseMimeType:'application/json', responseSchema:schema, thinkingConfig:thinkingConfig, ...(legacy ? {temperature:0.2} : {}) }
     };
-    const resp = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal });
+    const resp = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':apiKey}, body:JSON.stringify(body), signal });
     if(!resp.ok){
       const errText = await resp.text();
       let msg = 'Gemini API error ('+resp.status+')';
@@ -3899,13 +3904,17 @@
     const startedAt = Date.now();
     const MAX_WAIT_MS = 20 * 60 * 1000; // give up only after 20 minutes of genuinely being stuck
     let lastToastAt = 0;
+    const dead = new Set(); // slots that cannot work for this request
+    let otherFailures = 0;
     while(Date.now() - startedAt < MAX_WAIT_MS){
       if(state.stopRequested) throw new Error('Generation stopped');
       const now = Date.now();
-      const readySlot = slots.find(s => slotCooldown(s) <= now);
+      const usable = slots.filter(s => !dead.has(s));
+      if(!usable.length) break;
+      const readySlot = usable.find(s => slotCooldown(s) <= now);
       if(!readySlot){
         // every (key, model) slot is cooling down — wait for whichever frees up soonest
-        const soonest = Math.min(...slots.map(slotCooldown));
+        const soonest = Math.min(...usable.map(slotCooldown));
         const waitMs = Math.max(300, soonest - now);
         if(Date.now() - lastToastAt > 4000){ // don\'t spam toasts every loop tick
           showToast('All keys/models are rate-limited — will auto-resume in '+Math.ceil(waitMs/1000)+'s');
@@ -3933,6 +3942,12 @@
         const rateLimited = isRateLimitError(e);
         setSlotCooldown(readySlot, Date.now() + (rateLimited ? parseRetryAfterMs(e) : 8000));
         refreshKeyStatus(keyObj, rateLimited ? 'ratelimit' : 'error', e);
+        if(!rateLimited){
+          const badKey = e.status===401 || /api key (not valid|expired)/i.test(e.message);
+          if(badKey){ slots.forEach(s=>{ if(s.key===keyObj) dead.add(s); }); keyObj.status='error'; }
+          else if([400,403,404].includes(e.status)) dead.add(readySlot);
+          else if(++otherFailures >= slots.length*2){ renderApiKeyList(); break; }
+        }
         renderApiKeyList();
         // loop continues — next iteration picks another ready slot (different
         // model on the same key, or the next key), or waits if none are ready
