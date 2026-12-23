@@ -3773,8 +3773,7 @@
         {type:'text', text: promptText},
         {type:'image_url', image_url:{ url:'data:'+mimeType+';base64,'+base64 }}
       ]}],
-      response_format:{ type:'json_object' },
-      temperature:0.2
+      response_format:{ type:'json_object' }
     };
     const resp = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey}, body:JSON.stringify(body), signal });
     if(!resp.ok){
@@ -3797,7 +3796,7 @@
     // the actual image. mistral-small-2506 (Mistral Small 3.2) is one of
     // Mistral\'s officially recommended vision models and has meaningfully
     // stronger image understanding while still being a lightweight/cheap model.
-    const model = 'mistral-small-2506';
+    const model = 'mistral-small-latest';
     const url = 'https://api.mistral.ai/v1/chat/completions';
     const body = {
       model: model,
@@ -3901,12 +3900,10 @@
     }
     const slots = buildAttemptSlots();
     let lastErr = new Error('No key/model combination worked');
-    const startedAt = Date.now();
-    const MAX_WAIT_MS = 20 * 60 * 1000; // give up only after 20 minutes of genuinely being stuck
     let lastToastAt = 0;
     const dead = new Set(); // slots that cannot work for this request
     let otherFailures = 0;
-    while(Date.now() - startedAt < MAX_WAIT_MS){
+    while(true){ // waits for quota to reset; the Stop button ends it
       if(state.stopRequested) throw new Error('Generation stopped');
       const now = Date.now();
       const usable = slots.filter(s => !dead.has(s));
@@ -3940,13 +3937,14 @@
         if(state.stopRequested || e.name === 'AbortError') throw new Error('Generation stopped');
         lastErr = e;
         const rateLimited = isRateLimitError(e);
-        setSlotCooldown(readySlot, Date.now() + (rateLimited ? parseRetryAfterMs(e) : 8000));
+        const dailyLimit = rateLimited && /per ?day|daily/i.test(e.message);
+        setSlotCooldown(readySlot, Date.now() + (dailyLimit ? 60*60*1000 : (rateLimited ? parseRetryAfterMs(e) : 8000)));
         refreshKeyStatus(keyObj, rateLimited ? 'ratelimit' : 'error', e);
         if(!rateLimited){
           const badKey = e.status===401 || /api key (not valid|expired)/i.test(e.message);
           if(badKey){ slots.forEach(s=>{ if(s.key===keyObj) dead.add(s); }); keyObj.status='error'; }
           else if([400,403,404].includes(e.status)) dead.add(readySlot);
-          else if(++otherFailures >= slots.length*2){ renderApiKeyList(); break; }
+          else if(e.status && e.status<500 && ++otherFailures >= slots.length*2){ renderApiKeyList(); break; }
         }
         renderApiKeyList();
         // loop continues — next iteration picks another ready slot (different
@@ -4645,7 +4643,9 @@
     const xmp=createXmpPacket(meta);
     if(bytes[0]===0xFF && bytes[1]===0xD8) return insertXmpIntoJpeg(bytes,xmp,meta);
     if(bytes[0]===0x89 && bytes[1]===0x50) return insertXmpIntoPng(bytes,xmp);
-    return injectEpsXmp(bytes,xmp);
+    if(bytes[0]===0x25 && bytes[1]===0x21) return injectEpsXmp(bytes,xmp);
+    // Anything else (WEBP renamed to .jpg, EPS with a binary preview) would be damaged.
+    throw new Error('This file is not a real JPG, PNG or plain EPS, so metadata was not embedded');
   }
 
   function createXmpPacket(metadata){
