@@ -4149,6 +4149,7 @@
     p += '- Include relevant visual details such as dominant color, material, composition, lighting, background, camera angle, or focus only when useful for search and genuinely visible. For photos, include accurate scene/action/concept terms; for illustrations and vectors, include the correct medium and visual style.\n';
     p += '- Think like a buyer — choose words and short phrases someone would actually search for to find this exact asset. Do not add broad concepts just to fill the count.\n';
     p += '- Include the important words and concepts from the title within the first 10 keywords.\n';
+    p += '- NEVER use generic or file-type keywords such as vector, eps, ai, svg, jpg, png, illustration, image, design, graphic, art, clipart, photo, picture, stock, file, download, free, premium, or any phrase containing them. This overrides every other keyword rule. Use specific words about the subject, action, setting, color, mood and concept instead. No brand or trademark names.\n';
     p += '- Only give keywords directly relevant to the image. Use each keyword only once, never repeat a keyword, and don\'t include any trademark/brand/personal info.\n';
     p += '- Write everything in a single language (English) — don\'t mix multiple languages.\n';
     if(negOn && negWords.trim()) p += '- Don\'t use these words anywhere: '+negWords+'\n';
@@ -4267,6 +4268,9 @@
     return cleanCompleteTitle(cut);
   }
 
+  // Generic / file-type words that add nothing to search. A phrase containing one is dropped too.
+  const BANNED_KEYWORD = /\b(vectors?|eps|ai|svg|jpe?g|png|illustrations?|illustrator|images?|designs?|designer|graphics?|art|artwork|clip ?art|pictures?|photos?|stock|files?|format|download|free|premium)\b/i;
+
   function enforceKeywordCount(keywords, target, title, description){
     const out = [];
     const seen = new Set();
@@ -4274,6 +4278,7 @@
       const w = String(value || '').trim().replace(/^[,.;:]+|[,.;:]+$/g,'');
       if(!w || w.split(/\s+/).length > 3 || w.length > 50) return;
       if(/^(a|an|the|and|or|of|to|in|on|at|by|as|with|without|for|from|is|are|its|his|her)$/i.test(w)) return;
+      if(BANNED_KEYWORD.test(w)) return;
       const key = w.toLowerCase();
       if(seen.has(key)) return;
       seen.add(key);
@@ -4643,9 +4648,10 @@
     const xmp=createXmpPacket(meta);
     if(bytes[0]===0xFF && bytes[1]===0xD8) return insertXmpIntoJpeg(bytes,xmp,meta);
     if(bytes[0]===0x89 && bytes[1]===0x50) return insertXmpIntoPng(bytes,xmp);
+    if(isDosEps(bytes)) return injectDosEpsXmp(bytes,xmp);
     if(bytes[0]===0x25 && bytes[1]===0x21) return injectEpsXmp(bytes,xmp);
-    // Anything else (WEBP renamed to .jpg, EPS with a binary preview) would be damaged.
-    throw new Error('This file is not a real JPG, PNG or plain EPS, so metadata was not embedded');
+    // Anything else (for example WEBP renamed to .jpg) would be damaged.
+    throw new Error('This file is not a real JPG, PNG or EPS, so metadata was not embedded');
   }
 
   function createXmpPacket(metadata){
@@ -4878,11 +4884,36 @@
       `%SM_XMP_FINISH\n`;
   }
 
+  function isDosEps(bytes){
+    return bytes[0]===0xC5 && bytes[1]===0xD0 && bytes[2]===0xD3 && bytes[3]===0xC6;
+  }
+
+  // EPS with a preview image: a 30-byte header holds the position of each part.
+  function injectDosEpsXmp(bytes,xmpString){
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const read=pos=>view.getUint32(pos,true);
+    const part=(offPos)=>{
+      const off=read(offPos), len=read(offPos+4);
+      if(off+len>bytes.length) throw new Error('Damaged EPS file');
+      return len ? bytes.slice(off,off+len) : new Uint8Array(0);
+    };
+    const ps=injectEpsXmp(part(4),xmpString), wmf=part(12), tiff=part(20);
+    const header=new Uint8Array(30), out=new DataView(header.buffer);
+    header.set(bytes.slice(0,4));
+    let offset=30;
+    [ps,wmf,tiff].forEach((data,i)=>{
+      out.setUint32(4+i*8,data.length?offset:0,true);
+      out.setUint32(8+i*8,data.length,true);
+      offset+=data.length;
+    });
+    out.setUint16(28,0xFFFF,true); // checksum not used
+    return concatUint8Arrays([header,ps,wmf,tiff]);
+  }
+
   function injectEpsXmp(bytes,xmpString){
     // One character per byte, so binary data inside the EPS is not damaged.
     const toBinary=data=>{let out='';for(let i=0;i<data.length;i+=32768) out+=String.fromCharCode.apply(null,data.subarray(i,i+32768));return out;};
     const text=toBinary(bytes);
-    if(bytes.length>=4 && bytes[0]===0xC5 && bytes[1]===0xD0 && bytes[2]===0xD3 && bytes[3]===0xC6) throw new Error('Binary EPS wrapper detected. Save/export the EPS as ASCII/Text EPS before embedding metadata.');
     if(!/^%!PS-Adobe/i.test(text.trimStart())) throw new Error('Invalid EPS/PostScript file');
 
     // Remove a previous Strong Meta block if present.
