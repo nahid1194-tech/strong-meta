@@ -5312,14 +5312,15 @@
 #spGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .spCard{background:var(--card);border:1px solid var(--card-line);border-radius:var(--radius);padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
 .spCard img,.spCard .spTop{grid-column:1/-1}.spCard img{width:100%;aspect-ratio:1;border-radius:8px;display:block}
-.spTop{display:flex;justify-content:space-between}#spBox .spCard button{padding:0 6px;font-size:13px}#spBox .spCard .del{grid-column:1/-1}
+.spTop{display:flex;justify-content:space-between}#spBox .spCard button{padding:0 6px;font-size:13px}#spBox .spCard .g{grid-column:1/-1}
 #spOpen{position:fixed;left:18px;bottom:18px;z-index:9998;padding:12px 18px;border:0;border-radius:30px;background:var(--accent-grad);color:#fff;font-weight:600;cursor:pointer}
 </style>
 <button id="spOpen">Seamless Pattern</button>
 <div id="spBox"><div class="spWrap">
 <div class="spHead"><h2>Seamless Pattern Generator</h2><button id="spClose">Close</button></div>
-<div class="spPanel"><div class="spFields"><label class="spF">Style<select id="spStyle"><option value="">Random style</option><option value="weave">Weave lines</option><option value="geo">Geometric lines</option><option value="leaf">Leaves</option><option value="drop">Drops</option><option value="shippo">Japanese circles</option><option value="flower">Flowers</option><option value="arrow">Arrows</option><option value="mandala">Mandala</option><option value="diamond">Diamonds</option><option value="fan">Fans</option><option value="border">Lace borders</option><option value="plaid">Plaid check</option><option value="waves">Waves</option><option value="meander">Greek key</option><option value="hexagon">Hexagon</option><option value="crackle">Organic lines</option><option value="leopard">Leopard</option><option value="confetti">Confetti squares</option><option value="botanic">Botanical</option><option value="scroll">Scroll vines</option><option value="bauhaus">Bauhaus tiles</option><option value="trellis">Trellis lattice</option><option value="burst">Burst flowers</option><option value="ditsy">Ditsy dots</option><option value="arch">Arch scallop</option><option value="ogee">Ogee leaf</option><option value="petals">Petal circles</option><option value="damask">Damask ornament</option><option value="stitch">Cross stitch</option><option value="blossom">Blossom garden</option></select></label><label class="spF">Color<select id="spColor"><option value="mix">Colorful + B&amp;W</option><option value="color">Colorful</option><option value="bw">Black &amp; white</option></select></label><label class="spF">Number of designs<input id="spCount" type="number" min="1" max="200" value="10"></label><label class="spF">Pattern size<select id="spDensity"><option value="4">Large (4×4)</option><option value="8" selected>Medium (8×8)</option><option value="12">Small (12×12)</option><option value="16">Extra small (16×16)</option></select></label><label class="spF">Angle<select id="spAngle"></select></label><label class="spF">Spacing<select id="spGap"></select></label><label class="spF">Artboard<select id="spSize"><option value="4000">4000 × 4000 px</option><option value="5000">5000 × 5000 px</option><option value="6000">6000 × 6000 px</option></select></label></div><div class="spActions"><button id="spGen" class="spMain">Generate preview</button><button id="spRedo">Regenerate ticked</button><button id="spFolder">Save to folder</button><button id="spGo">Download ZIP (all selected)</button><button id="spStop">Stop</button></div></div>
+<div class="spPanel"><div class="spFields"><label class="spF">Style<select id="spStyle"><option value="">Random style</option><option value="weave">Weave lines</option><option value="geo">Geometric lines</option><option value="leaf">Leaves</option><option value="drop">Drops</option><option value="shippo">Japanese circles</option><option value="flower">Flowers</option><option value="arrow">Arrows</option><option value="mandala">Mandala</option><option value="diamond">Diamonds</option><option value="fan">Fans</option><option value="border">Lace borders</option><option value="plaid">Plaid check</option><option value="waves">Waves</option><option value="meander">Greek key</option><option value="hexagon">Hexagon</option><option value="crackle">Organic lines</option><option value="leopard">Leopard</option><option value="confetti">Confetti squares</option><option value="botanic">Botanical</option><option value="scroll">Scroll vines</option><option value="bauhaus">Bauhaus tiles</option><option value="trellis">Trellis lattice</option><option value="burst">Burst flowers</option><option value="ditsy">Ditsy dots</option><option value="arch">Arch scallop</option><option value="ogee">Ogee leaf</option><option value="petals">Petal circles</option><option value="damask">Damask ornament</option><option value="stitch">Cross stitch</option><option value="blossom">Blossom garden</option><option value="terrazzo">Terrazzo</option><option value="memphis">Memphis 80s</option><option value="cube">Isometric cube</option><option value="islamic">Islamic star</option><option value="gingham">Gingham</option><option value="houndstooth">Houndstooth</option><option value="polka">Polka dot</option><option value="stripe">Stripes</option><option value="contour">Contour map</option><option value="blob">Abstract blobs</option><option value="boho">Boho rainbow</option><option value="zebra">Zebra print</option><option value="tiger">Tiger print</option><option value="cow">Cow print</option><option value="tropical">Tropical leaves</option><option value="christmas">Christmas</option><option value="eid">Eid / Ramadan</option><option value="kids">Kids</option><option value="food">Food</option><option value="groovy">Groovy retro</option><option value="doodle">Hand doodle</option><option value="darkfloral">Dark floral</option><option value="landscape">Abstract landscape</option><option value="swiss">Swiss geometry</option><option value="artdeco">Art Deco</option><option value="folk">Scandinavian folk</option><option value="valentine">Valentine</option><option value="spring">Spring / Easter</option></select></label><label class="spF">Color<select id="spColor"><option value="mix">Colorful + B&amp;W</option><option value="color">Colorful</option><option value="bw">Black &amp; white</option></select></label><label class="spF">Number of designs<input id="spCount" type="number" min="1" max="200" value="10"></label><label class="spF">Pattern size<select id="spDensity"><option value="4">Large (4×4)</option><option value="8" selected>Medium (8×8)</option><option value="12">Small (12×12)</option><option value="16">Extra small (16×16)</option></select></label><label class="spF">Angle<select id="spAngle"></select></label><label class="spF">Spacing<select id="spGap"></select></label><label class="spF">Artboard<select id="spSize"><option value="4000">4000 × 4000 px</option><option value="5000">5000 × 5000 px</option><option value="6000">6000 × 6000 px</option></select></label><label class="spCheck spWide" style="height:40px"><input type="checkbox" id="spPdf" checked> Also save PDF (opens in Illustrator at the exact size)</label></div><div class="spActions"><button id="spGen" class="spMain">Generate preview</button><button id="spRedo">Regenerate ticked</button><button id="spFolder">Save to folder</button><button id="spGo">Download ZIP (all selected)</button><button id="spStop">Stop</button></div></div>
 <div class="spPanel"><label class="spCheck" style="margin-bottom:12px"><input type="checkbox" id="spTitle"> Title box on all designs</label><div class="spFields"><label class="spF spWide">Title text<input type="text" id="spText" value="PATTERN DESIGN" maxlength="60" placeholder="Write your title"></label><label class="spF">Box position<select id="spBoxPos"><option value="middle">Middle</option><option value="top">Top</option><option value="bottom">Bottom</option></select></label><label class="spF">Box height<input type="range" id="spBoxH" min="8" max="40" value="18"></label><label class="spF">Box width<input type="range" id="spBoxW" min="40" max="100" value="100"></label><label class="spF">Text size<input type="range" id="spFont" min="20" max="70" value="45"></label><label class="spF">Box color<input type="color" id="spBoxColor" value="#7c3aed"></label><label class="spF">Text color<input type="color" id="spTextColor" value="#ffffff"></label></div></div>
+<div class="spPanel"><div class="spFields"><label class="spF">Favorite name<input type="text" id="spFavName" maxlength="30" placeholder="My Eid style"></label><button id="spFavSave">Save settings</button><label class="spF">Saved favorites<select id="spFavList"></select></label><button id="spFavLoad">Load</button><button id="spFavDel">Delete favorite</button></div></div>
 <p id="spMsg"></p><div id="spGrid"></div>
 </div></div>
 <script>
@@ -5419,6 +5420,72 @@ function motif(style){
       if(kind===1){const s=P(.36,3.14),e=P(.36,0);A(lens(...s,...e,.05),d);for(let i=0;i<4;i++){const u=-.22+i*.13;for(const m of[1,-1])A(lens(...P(u,0),x+(u+.13)*Math.cos(a)-m*.15*Math.sin(a),y+(u+.13)*Math.sin(a)+m*.15*Math.cos(a),.4),d);}}
       if(kind===2){A(lens(...P(.3,3.14),...P(.3,0),.75),c);A(lens(...P(.3,3.14),...P(.24,0),.04),0);}
       for(const[u,v]of[[.08,.1],[.9,.14],[.12,.9],[.88,.86]])if(Math.random()<.7)A(disc(u+rnd(-.04,.04),v+rnd(-.04,.04),rnd(.012,.028)),int(1,3));return o;};}
+  const wrap=(p,c)=>{for(const dx of[-1,0,1])for(const dy of[-1,0,1]){const q=clip(p.map(a=>[a[0],...a.slice(1).map((v,i)=>v+(i%2?dy:dx))]),1);if(q)add(q,c);}};
+  const ngon=(x,y,R,n,r=R,a=-1.5708)=>poly([...Array(n*2)].map((_,i)=>{const t=a+i*3.14159/n,d=i%2?r:R;return[x+d*Math.cos(t),y+d*Math.sin(t)];}));
+  const blobby=(x,y,R,wob=.18)=>{const k=int(2,4),f=rnd(0,6);return poly([...Array(36)].map((_,i)=>{const t=i*6.2832/36,r=R*(1+wob*Math.sin(k*t+f)+wob*.4*Math.sin((k+2)*t));return[x+r*Math.cos(t),y+r*Math.sin(t)];}));};
+  if(style==='cube'){const R=1/3;for(const[x,y]of[[0,0],[.5,.5]]){wrap(poly([[x,y-R],[x+.5,y-R/2],[x,y],[x-.5,y-R/2]]),1);wrap(poly([[x-.5,y-R/2],[x,y],[x,y+R],[x-.5,y+R/2]]),2);wrap(poly([[x,y],[x+.5,y-R/2],[x+.5,y+R/2],[x,y+R]]),3);}}
+  if(style==='islamic'){const r=rnd(.3,.38),n=8;add(ngon(.5,.5,.5,n,r,0),1);add(ngon(.5,.5,.4,n,r*.78,0),0);add(ngon(.5,.5,rnd(.24,.3),n,rnd(.12,.18),.3927),2);add(disc(.5,.5,rnd(.05,.1)),3);const c=rnd(.16,.23);for(let q=0;q<4;q++)add(turn(poly([[0,0],[c,0],[c*.45,c*.45],[0,c]]),q),1);}
+  if(style==='gingham'){const w=pick([.25,.35,.5]),a=(1-w)/2;add(box(a,0,w,1),2);add(box(0,a,1,w),2);add(box(a,a,w,w),1);if(Math.random()<.5){const t=rnd(.02,.05);wrap(box(-t/2,0,t,1),3);wrap(box(0,-t/2,1,t),3);}}
+  if(style==='houndstooth'){const k=pick([1,2]),G=8*k;for(let x=0;x<G;x++)for(let y=0;y<G;y++)if((x+y)%4<2?x%8<4:y%8<4)add(box(x/G,y/G,1/G,1/G),1);}
+  if(style==='polka'){const r=rnd(.08,.22),k=int(1,2);add(disc(.5,.5,r),1);if(k===2)add(disc(.5,.5,r*.45),0);const c=r*pick([1,.7,.45]);for(let q=0;q<4;q++)add(turn(arc(0,c),q),pick([1,2]));}
+  if(style==='stripe'){let x=0;const set=[...Array(2*int(2,4))].map((_,i)=>[rnd(.3,1.6),i%2?0:int(1,3)]),sum=set.reduce((t,v)=>t+v[0],0);set.forEach(([w,c],i)=>{add(box(x,0,w/sum,1),c);x+=w/sum;});}
+  if(style==='contour'){for(const[x,y,R]of[[.25,.25,.29],[.75,.75,.29],[.75,.25,.15],[.25,.75,.15]]){const k=int(2,4),f=rnd(0,6),ring=r=>poly([...Array(40)].map((_,i)=>{const t=i*6.2832/40,d=r*(1+.14*Math.sin(k*t+f));return[x+d*Math.cos(t),y+d*Math.sin(t)];}));for(let i=0;i<(R>.2?4:2);i++){const r=R*(1-i*.23);wrap(ring(r),1);wrap(ring(r-.022),0);}}}
+  if(style==='blob'){for(const[x,y]of[[.2,.22],[.7,.3],[.3,.72],[.8,.8]])wrap(blobby(x+rnd(-.05,.05),y+rnd(-.05,.05),rnd(.13,.2),.22),int(1,3));for(let i=0;i<7;i++)wrap(disc(rnd(0,1),rnd(0,1),rnd(.012,.025)),int(1,3));}
+  if(style==='zebra'){const n=int(4,6),ph=rnd(0,6),A=rnd(.04,.09);for(let i=0;i<n;i++){const L=[],R=[],p=rnd(0,6),k=int(1,2),w=rnd(.25,.33)/n;for(let j=0;j<=32;j++){const y=j/32,x=(i+.5)/n+A*Math.sin(6.2832*y+ph)+.02*Math.sin(12.566*y+p),h=w*(1+.7*Math.sin(6.2832*k*y+p));L.push([x-h,y]);R.unshift([x+h,y]);}wrap(poly(L.concat(R)),1);}}
+  if(style==='tiger'){for(let i=0;i<4;i++)for(let j=0;j<3;j++){const x=(j+.5*(i%2))/3+rnd(-.03,.03),y=(i+.5)/4+rnd(-.03,.03),l=rnd(.14,.24),t=rnd(-.04,.04);wrap(lens(x-l,y-t,x+l,y+t,rnd(.09,.17)),1);if(Math.random()<.5)wrap(lens(x,y,x+l*.8,y+rnd(.05,.09),.09),1);}}
+  if(style==='cow'){for(const[x,y]of[[.2,.2],[.68,.33],[.28,.7],[.8,.82]])wrap(blobby(x,y,rnd(.12,.19),.3),1);for(let i=0;i<3;i++)wrap(blobby(rnd(0,1),rnd(0,1),rnd(.03,.05),.25),1);}
+  const scene=make=>()=>{const o=[],A=(p,c)=>o.push({p,c}),c=int(1,3),d=c%3+1,e=d%3+1;make(A,c,d,e);for(const[u,v]of[[.08,.09],[.92,.13],[.1,.9],[.9,.88]])if(Math.random()<.6)A(Math.random()<.5?disc(u,v,rnd(.012,.025)):ngon(u,v,.045,4,.014),int(1,3));return o;};
+  if(style==='terrazzo')return()=>{const o=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=(i+.5)/4,y=(j+.5)/4,n=int(3,6),a=rnd(0,6),R=rnd(.04,.12);o.push({p:poly([...Array(n)].map((_,k)=>{const t=a+k*6.2832/n,r=R*rnd(.55,1);return[x+r*Math.cos(t),y+r*Math.sin(t)];})),c:int(1,3)});}return o;};
+  if(style==='memphis')return()=>{const o=[],A=(p,c)=>o.push({p,c});for(const[x,y]of[[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){const c=int(1,3),k=int(0,4),r=rnd(.1,.17);
+    if(k===0){const P=[...Array(5)].map((_,i)=>[x-r+i*r/2,y+(i%2?-1:1)*r*.3]);A(poly(P.concat(P.slice().reverse().map(([a,b])=>[a,b+.045]))),c);}
+    if(k===1){A(disc(x,y,r*.8),c);A(disc(x,y,r*.45),0);}if(k===2)A(ngon(x,y,r,3,r*.5,rnd(0,6)),c);
+    if(k===3)for(let i=0;i<3;i++)for(let j=0;j<3;j++)A(disc(x+(i-1)*r*.6,y+(j-1)*r*.6,.016),c);
+    if(k===4){A(lens(x-r,y+r*.6,x+r,y-r*.6,.12),c);A(disc(x+r*.6,y+r*.6,.03),c%3+1);}}return o;};
+  if(style==='boho')return scene((A,c,d,e)=>{const k=int(0,2);if(k<2){[[.34,c],[.27,0],[.23,d],[.16,0],[.12,e],[.05,0]].forEach(([r,col])=>A(half(.5,.62,r).map(a=>[a[0],...a.slice(1).map((v,i)=>i%2?1.24-v:v)]),col));}else{for(let i=0;i<12;i++){const t=i*.5236;A(lens(.5+.2*Math.cos(t),.5+.2*Math.sin(t),.5+.34*Math.cos(t),.5+.34*Math.sin(t),.25),c);}A(disc(.5,.5,.15),d);}});
+  if(style==='tropical')return scene((A,c)=>{const q=int(0,3),T=(p,col)=>A(turn(p,q),col);if(Math.random()<.55){T(lens(.5,.84,.5,.1,.85),c);for(let i=0;i<4;i++){const y=.3+i*.12;for(const m of[-1,1])T(lens(.5+m*.07,y+.04,.5+m*.36,y-.06,.16),0);}T(lens(.5,.95,.5,.2,.035),0);}else{T(lens(.5,.94,.5,.1,.03),c);for(let i=0;i<6;i++){const y=.78-i*.11,l=.3-i*.022;for(const m of[-1,1])T(lens(.5,y,.5+m*l,y-l*.55,.2),c);}}});
+  if(style==='christmas')return scene((A,c,d,e)=>{const k=int(0,2);if(k===0){for(let i=0;i<3;i++){const y=.3+i*.16,w=.16+i*.06;A(poly([[.5,y-.14],[.5+w,y+.12],[.5-w,y+.12]]),c);}A(box(.46,.74,.08,.12),d);A(ngon(.5,.15,.08,5,.035),e);}
+    if(k===1){for(let i=0;i<6;i++){const t=i*1.0472,P=(r,s)=>[.5+r*Math.cos(t)-s*Math.sin(t),.5+r*Math.sin(t)+s*Math.cos(t)];A(poly([P(0,.018),P(.34,.012),P(.34,-.012),P(0,-.018)]),c);for(const m of[-1,1])A(lens(...P(.19,0),...P(.28,m*.09),.22),c);}A(disc(.5,.5,.06),d);}
+    if(k===2){A(disc(.5,.56,.24),c);A(box(.43,.25,.14,.09),d);A(disc(.5,.22,.04),d);A(box(.27,.52,.46,.07),0);A(ngon(.5,.68,.07,5,.03),e);}});
+  if(style==='eid')return scene((A,c,d,e)=>{const k=int(0,2);if(k===0){A(disc(.47,.5,.3),c);A(disc(.57,.45,.26),0);A(ngon(.66,.4,.09,5,.038),d);}
+    if(k===1){A(box(.49,.06,.02,.14),d);A(half(.5,.32,.15).map(a=>[a[0],...a.slice(1).map((v,i)=>i%2?.64-v:v)]),c);A(poly([[.33,.32],[.67,.32],[.61,.7],[.39,.7]]),d);A(lens(.5,.36,.5,.66,.5),0);A(disc(.5,.51,.045),e);A(box(.36,.7,.28,.06),c);A(poly([[.42,.76],[.58,.76],[.5,.9]]),c);}
+    if(k===2){A(ngon(.5,.5,.32,8,.23,0),c);A(disc(.5,.5,.17),0);A(ngon(.5,.5,.13,5,.055),d);}});
+  if(style==='kids')return scene((A,c,d,e)=>{const k=int(0,3);if(k===0){for(const[x,y,r]of[[.34,.56,.14],[.52,.46,.18],[.69,.57,.13]])A(disc(x,y,r),c);A(box(.34,.56,.35,.14),c);for(const x of[.38,.52,.66])A(lens(x,.76,x-.04,.9,.5),d);}
+    if(k===1){A(ngon(.5,.52,.34,5,.16),c);A(disc(.43,.5,.025),0);A(disc(.57,.5,.025),0);}
+    if(k===2){A([['M',.5,.82],['C',.05,.52,.17,.14,.5,.35],['C',.83,.14,.95,.52,.5,.82]],c);A(lens(.3,.42,.42,.33,.35),0);}
+    if(k===3){A(lens(.5,.1,.5,.8,.62),c);A(disc(.5,.38,.08),0);A(disc(.5,.38,.05),d);for(const m of[-1,1])A(poly([[.5+m*.14,.56],[.5+m*.28,.78],[.5+m*.1,.7]]),d);A(lens(.5,.74,.5,.94,.5),e);}});
+  if(style==='food')return scene((A,c,d,e)=>{const k=int(0,3);if(k===0){A(disc(.41,.56,.21),c);A(disc(.59,.56,.21),c);A(box(.485,.24,.03,.16),d);A(lens(.52,.3,.74,.2,.55),e);A(lens(.29,.52,.36,.42,.3),0);}
+    if(k===1){A(disc(.69,.55,.13),c);A(disc(.69,.55,.07),0);A(poly([[.25,.42],[.7,.42],[.64,.76],[.31,.76]]),c);A(box(.2,.8,.56,.05),d);for(const x of[.37,.53])A(lens(x,.34,x+.03,.14,.22),e);}
+    if(k===2){A(disc(.5,.5,.32),c);A(disc(.5,.48,.27),d);A(disc(.5,.5,.1),0);for(let i=0;i<9;i++){const t=i*.698,x=.5+.19*Math.cos(t),y=.48+.19*Math.sin(t);A(lens(x-.025,y-.01,x+.025,y+.015,.4),i%2?e:0);}}
+    if(k===3){for(const[x,y]of[[.35,.66],[.65,.7]]){A(lens(x,y,.55,.16,.035),d);A(disc(x,y,.14),c);A(disc(x-.04,y-.04,.028),0);}A(lens(.55,.17,.8,.14,.6),e);}});
+  const stroke=(pts,w)=>{const L=[],R=[];pts.forEach((P,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1,h=w/2;L.push([P[0]-dy/n*h,P[1]+dx/n*h]);R.unshift([P[0]+dy/n*h,P[1]-dx/n*h]);});return poly(L.concat(R));};
+  const heart=(x,y,r)=>[['M',x,y+r],['C',x-r*1.5,y,x-r*.9,y-r*1.25,x,y-r*.45],['C',x+r*.9,y-r*1.25,x+r*1.5,y,x,y+r]];
+  if(style==='groovy'){const a=rnd(.08,.15),k=pick([4,8]),ph=rnd(0,6);for(let i=-1;i<=k;i++){const y=x=>i/k+a*Math.sin(6.2832*x+ph),top=[...Array(33)].map((_,j)=>[j/32,y(j/32)]);wrap(poly(top.concat(top.slice().reverse().map(([x,v])=>[x,v+1/k+.004]))),((i%4)+4)%4);}
+    for(const[x,v]of[[.25,.25],[.75,.75]]){for(let i=0;i<6;i++){const t=i*1.0472;wrap(disc(x+.085*Math.cos(t),v+.085*Math.sin(t),.055),0);}wrap(disc(x,v,.055),1);}}
+  if(style==='doodle')return()=>{const o=[],S=(P,c)=>o.push({p:stroke(P,.022),c});for(const[x,y]of[[.26,.26],[.74,.24],[.24,.74],[.76,.76]]){const c=int(1,3),k=int(0,3),j=()=>rnd(-.012,.012),r=rnd(.09,.14),f=(n,fn)=>[...Array(n+1)].map((_,i)=>{const[u,v]=fn(i/n);return[x+u+j(),y+v+j()];});
+      if(k===0)S(f(14,t=>[(t-.5)*2*r,Math.sin(t*12)*r*.35]),c);if(k===1)S(f(30,t=>[r*t*Math.cos(t*13),r*t*Math.sin(t*13)]),c);if(k===2)S(f(16,t=>[r*.8*Math.cos(t*7),r*.8*Math.sin(t*7)]),c);
+      if(k===3){S(f(5,t=>[(t-.5)*r*1.6,(t-.5)*r*1.6]),c);S(f(5,t=>[(t-.5)*r*1.6,(.5-t)*r*1.6]),c);}}return o;};
+  if(style==='darkfloral')return()=>{const o=[],A=(p,c)=>o.push({p,c}),x=rnd(.46,.54),y=rnd(.46,.54),c=int(1,3),d=c%3+1,e=d%3+1,a=rnd(0,6.28),P=(r,t)=>[x+r*Math.cos(a+t),y+r*Math.sin(a+t)];
+    for(const t of[.6,2.6,4.6]){A(lens(x,y,...P(.43,t),.5),e);A(lens(x,y,...P(.39,t),.03),0);}
+    const n=pick([5,6,8]),R=rnd(.27,.33),w=n===8?.55:.85;for(let i=0;i<n;i++)A(lens(x,y,...P(R,i*6.2832/n),w),c);for(let i=0;i<n;i++)A(lens(x,y,...P(R*.66,(i+.5)*6.2832/n),w*.7),d);
+    A(disc(x,y,.075),0);for(let i=0;i<9;i++)A(disc(...P(.05,i*.698),.012),c);return o;};
+  if(style==='landscape'){const sx=rnd(.25,.75);add(disc(sx,.22,rnd(.09,.13)),2);[[.4,.1,1],[.56,.08,3],[.72,.07,2],[.86,.05,1]].forEach(([b,A,c])=>{const p=rnd(0,6),q=rnd(0,6),k=int(1,2),pts=[...Array(33)].map((_,j)=>{const x=j/32;return[x,b+A*Math.sin(6.2832*k*x+p)+A*.35*Math.sin(18.85*x+q)];});add(poly(pts.concat([[1,1],[0,1]])),c);add(stroke(pts,.012),0);});}
+  if(style==='swiss')return()=>{const c=int(1,3),d=c%3+1,q=int(0,3),o=[],A=(p,k)=>o.push({p:turn(p,q),c:k});
+    pick([()=>A(disc(.5,.5,.4),c),()=>A(half(.5,.5,.5),c),()=>A(arc(0,1),c),()=>{A(box(0,0,.5,1),c);A(disc(.75,.5,.16),d);},()=>{for(let i=0;i<3;i++)A(box(0,.1+i*.3,1,.13),c);},()=>A(poly([[0,1],[1,0],[1,1]]),c),()=>{A(box(.1,.1,.8,.8),c);A(disc(.5,.5,.22),0);},()=>{}])();return o;};
+  if(style==='artdeco'){const n=pick([7,9,11]);for(const[r,c]of[[.49,1],[.455,0],[.43,1],[.415,0]])add(half(.5,.98,r).map(a=>[a[0],...a.slice(1).map((v,i)=>i%2?1.96-v:v)]),c);
+    for(let i=1;i<n;i++){const t=3.14159+i*3.14159/n;add(lens(.5,.98,.5+.4*Math.cos(t),.98+.4*Math.sin(t),.07),i%2?1:2);}for(const[r,c]of[[.16,1],[.125,0],[.08,2]])add(half(.5,.98,r).map(a=>[a[0],...a.slice(1).map((v,i)=>i%2?1.96-v:v)]),c);
+    for(const x of[0,1])wrap(ngon(x,.25,.2,4,.045),1);add(ngon(.5,.22,.14,4,.035),2);add(box(0,.985,1,.015),1);}
+  if(style==='folk'){const k=int(2,3),f=rnd(.26,.34),both=(p,c)=>{add(p,c);add(p.map(a=>[a[0],...a.slice(1).map((v,i)=>i%2?v:1-v)]),c);};
+    add(lens(.5,.96,.5,.42,.022),2);for(let i=0;i<k;i++){const y=.9-i*.15;both(lens(.49,y,.35-i*.02,y-.11,f),2);}
+    both(lens(.08,.5,.3,.36,.5),1);both(disc(.31,.32,.042),1);both(disc(.322,.31,.009),0);both(poly([[.345,.305],[.395,.325],[.343,.34]]),3);both(lens(.1,.49,.03,.36,.24),3);both(lens(.17,.44,.25,.415,.3),0);
+    const n=pick([7,9]);for(let i=0;i<n;i++){const t=3.14159+i*3.14159/(n-1);add(lens(.5+.05*Math.cos(t),.3+.05*Math.sin(t),.5+.2*Math.cos(t),.3+.2*Math.sin(t),.28),i%2?3:1);}
+    add(disc(.5,.31,.055),2);add(disc(.5,.31,.022),0);for(let q=0;q<4;q++)add(turn(arc(0,.055),q),3);}
+  if(style==='valentine')return scene((A,c,d,e)=>{const k=int(0,2);if(k===0){A(heart(.5,.5,.3),c);A(heart(.5,.5,.21),0);A(heart(.5,.5,.14),d);}
+    if(k===1){A(box(.18,.3,.64,.42),c);A(poly([[.21,.33],[.79,.33],[.5,.55]]),0);A(poly([[.24,.33],[.76,.33],[.5,.52]]),c);A(heart(.5,.54,.09),d);}
+    if(k===2){A(lens(.5,.45,.5,.92,.05),e);A(lens(.5,.72,.3,.62,.5),e);A(disc(.5,.34,.2),c);for(const[r,col]of[[.14,0],[.11,d],[.06,0],[.035,c]])A(disc(.5,.34,r),col);}});
+  if(style==='spring')return scene((A,c,d,e)=>{const k=int(0,3);if(k===0){const egg=[['M',.5,.14],['C',.7,.14,.8,.45,.8,.6],['C',.8,.77,.67,.86,.5,.86],['C',.33,.86,.2,.77,.2,.6],['C',.2,.45,.3,.14,.5,.14]];A(egg,c);for(const y of[.42,.66]){A(box(.27,y,.46,.035),0);for(let i=0;i<4;i++)A(disc(.34+i*.107,y+.11,.022),d);}}
+    if(k===1){for(const m of[-1,1]){A(lens(.5,.45,.5+m*.34,.22,.75),c);A(lens(.5,.54,.5+m*.27,.76,.75),d);A(disc(.5+m*.2,.32,.035),0);}A(lens(.5,.26,.5,.76,.14),e);for(const m of[-1,1])A(stroke([[.5,.3],[.5+m*.05,.19],[.5+m*.11,.14]],.014),e);}
+    if(k===2){A(lens(.5,.45,.5,.93,.05),e);for(const m of[-1,1])A(lens(.5,.86,.5+m*.25,.6,.32),e);for(const m of[-1,0,1])A(lens(.5,.54,.5+m*.19,.14+Math.abs(m)*.05,.55),m?c:d);}
+    if(k===3){for(const m of[-1,1]){A(lens(.5+m*.09,.5,.5+m*.17,.1,.34),c);A(lens(.5+m*.1,.44,.5+m*.155,.18,.2),d);}A(disc(.5,.64,.24),c);for(const m of[-1,1])A(disc(.5+m*.085,.6,.025),0);A(heart(.5,.69,.035),d);}});
   return ()=>out;
 }
 const hash=t=>{let a=2166136261;for(let i=0;i<t.length;i++)a=Math.imul(a^t.charCodeAt(i),16777619);return(a>>>0).toString(36);};
@@ -5429,6 +5496,20 @@ function toEps(sh,pal,S,tx=[]){
   const op={M:'m',L:'l',C:'c'};
   return `%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 ${S} ${S}\n%%HiResBoundingBox: 0 0 ${S} ${S}\n%%LanguageLevel: 2\n%%EndComments\n/m{moveto}bind def /l{lineto}bind def /c{curveto}bind def /f{closepath fill}bind def\n${rgb(pal[0])}\n0 0 m ${S} 0 l ${S} ${S} l 0 ${S} l f\n`+
     sh.map(s=>rgb(pal[s.c])+'\n'+s.p.map(a=>a.slice(1).map((v,i)=>i%2?(S-v).toFixed(2):v.toFixed(2)).join(' ')+' '+op[a[0]]).join('\n')+'\nf').join('\n')+'\n'+tx.map(t=>`${rgb(t.fill)}\n/Helvetica-Bold findfont ${(t.s*S).toFixed(1)} scalefont setfont\n(${t.t.replace(/[\\()]/g,'\\$&')}) dup stringwidth pop 2 div ${S/2} exch sub ${(S-t.y*S).toFixed(1)} moveto show`).join('\n')+'\nshowpage\n%%EOF\n';
+}
+// PDF stores the page size, so Illustrator opens it with the artboard exactly S x S.
+function toPdf(sh,pal,S,tx=[]){
+  const rgb=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(4)).join(' ')+' rg';
+  const op={M:'m',L:'l',C:'c'},g=document.createElement('canvas').getContext('2d');g.font='bold 100px Arial, Helvetica, sans-serif';
+  let c=`${rgb(pal[0])}\n0 0 ${S} ${S} re f\n`;
+  c+=sh.map(s=>rgb(pal[s.c])+'\n'+s.p.map(a=>a.slice(1).map((v,i)=>i%2?(S-v).toFixed(2):v.toFixed(2)).join(' ')+' '+op[a[0]]).join('\n')+'\nh f').join('\n');
+  tx.forEach(t=>{const t2=t.t.replace(/[^\x20-\x7e]/g,'?'),fs=t.s*S,x=S/2-g.measureText(t2).width*fs/200;
+    c+=`\nBT ${rgb(t.fill)} /F1 ${fs.toFixed(1)} Tf ${x.toFixed(1)} ${(S-t.y*S).toFixed(1)} Td (${t2.replace(/[\\()]/g,'\\$&')}) Tj ET`;});
+  const box=`[0 0 ${S} ${S}]`,objs=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>',
+    `<</Type/Page/Parent 2 0 R/MediaBox${box}/CropBox${box}/ArtBox${box}/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>`,
+    `<</Length ${c.length}>>\nstream\n${c}\nendstream`,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'];
+  let out='%PDF-1.4\n';const at=objs.map((o,i)=>{const n=out.length;out+=`${i+1} 0 obj\n${o}\nendobj\n`;return n;}),x=out.length;
+  return out+`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+at.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`;
 }
 async function toJpg(svg,S){
   const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
@@ -5442,7 +5523,8 @@ let stop=false;
 const BW=[['#ffffff','#111111','#111111','#111111'],['#111111','#ffffff','#ffffff','#ffffff'],['#f5f2ea','#1f1f1f','#555555','#777777'],['#1f1f1f','#f5f2ea','#c9c6bf','#a5a29c']];
 const COLOR=[['#f4efe6','#1d3557','#b23a48','#2a6f6b'],['#14213d','#f1e9da','#fca311','#8ecae6'],['#fbf5ef','#7a2e3a','#a85a32','#35524a'],['#0f3d3e','#f2e8cf','#e9a23b','#8fc0a9'],['#fff8f0','#264653','#b5452f','#1f7a70'],['#2b2d42','#edf2f4','#ff7a7f','#a9bcd0'],['#f7f3e9','#3d405b','#a94f36','#4f7a62'],['#1b263b','#e0e1dd','#e0a458','#9db4c0'],['#fdf6f6','#5a2a5e','#a6426a','#3f6c8f'],['#233d2b','#eef1de','#d9b44a','#a7c4a0']];
 const DENSITY=[4,8,12,16,20,24], opt=(v,sel)=>v.map(([a,t])=>`<option value="${a}"${a==sel?' selected':''}>${t}</option>`).join('');
-const palette=mode=>pick(mode==='bw'||(mode==='mix'&&Math.random()<.35)?BW:COLOR);
+const DARK=[['#141b2d','#e86a7a','#f2c14e','#5a9e8a'],['#1b2a22','#f4a6a0','#e9c46a','#7fb08c'],['#22152b','#ff8c69','#f2d0a4','#6fa3a0'],['#111111','#f0ece2','#bdb8ac','#8a877f'],['#2a1418','#f6bd60','#f28482','#84a59d']];
+const palette=(mode,style)=>style==='darkfloral'?pick(mode==='bw'?[DARK[3]]:DARK):pick(mode==='bw'||(mode==='mix'&&Math.random()<.35)?BW:COLOR);
 // ---- lace borders, pattern + border, invitation cards ----
 const rect=(x,y,w,h)=>poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]]);
 const half=(x,y,r)=>[['M',x+r,y],['C',x+r,y+r*K,x+r*K,y+r,x,y+r],['C',x-r*K,y+r,x-r,y+r*K,x-r,y]];
@@ -5486,7 +5568,7 @@ function special(d){
 const ANGLES={'0':[1,0],'18':[3,1],'27':[2,1],'34':[3,2],'45':[1,1],'56':[2,3],'63':[1,2],'90':[0,1],'135':[-1,1],'180':[-1,0]};
 const GAPS=[[0,'No spacing'],[10,'Spacing 10%'],[20,'Spacing 20%'],[30,'Spacing 30%'],[40,'Spacing 40%'],[50,'Spacing 50%']];
 const ANGLE_OPTS=Object.keys(ANGLES).sort((a,b)=>a-b).map(a=>[a,'Angle '+a+'°']);
-const canGap=st=>!['weave','geo','waves','meander','plaid','crackle','trellis','petals','fan','stitch','border'].includes(st);
+const canGap=st=>!['weave','geo','waves','meander','plaid','crackle','trellis','petals','fan','stitch','border','cube','gingham','houndstooth','stripe','contour','blob','zebra','tiger','cow','groovy','landscape','artdeco'].includes(st);
 // cut a shape at the artboard edge (curves that cross it become short straight segments)
 function clip(p,S){
   const xs=[],ys=[];p.forEach(a=>{for(let i=1;i<a.length;i+=2){xs.push(a[i]);ys.push(a[i+1]);}});
@@ -5503,7 +5585,7 @@ function clip(p,S){
       if(pin)out.push(P);});
     pts=out;if(pts.length<3)return null;
   }
-  return poly(pts.map(P=>P.map(v=>+v.toFixed(2))));
+  return poly(pts.map(P=>P.map(v=>+v.toFixed(5))));
 }
 function tile(d,n,S){
   const out=[],[p,q]=ANGLES[d.ang||'0'],h=Math.hypot(p,q),c=p/h,sn=q/h;
@@ -5555,8 +5637,8 @@ function design(style){
   if(special_){const off=int(0,5),spec={lace:[...Array(6)].map((_,i)=>({...laceSpec(),inner:(off+i)%6})),petals:pick([5,6,8]),words:int(0,WORDS.length-1)};
     return{style,spec,key:style+'-'+hash(JSON.stringify(spec))};}
   const m=motif(style), mixed=style==='weave'||style==='geo';
-  const scatter=['bauhaus','blossom','crackle','leopard','confetti','botanic','scroll'].includes(style);
-  const b=mixed||scatter?4:['plaid','waves','meander','hexagon','trellis','burst','ditsy','arch','ogee','petals','damask','stitch'].includes(style)?1:style==='fan'?2:pick([1,2]);
+  const scatter=['doodle','darkfloral','swiss','valentine','spring','terrazzo','memphis','boho','tropical','christmas','eid','kids','food','bauhaus','blossom','crackle','leopard','confetti','botanic','scroll'].includes(style);
+  const b=mixed||scatter?4:['groovy','landscape','artdeco','folk','cube','islamic','gingham','houndstooth','polka','stripe','contour','blob','zebra','tiger','cow','plaid','waves','meander','hexagon','trellis','burst','ditsy','arch','ogee','petals','damask','stitch'].includes(style)?1:style==='fan'?2:pick([1,2]);
   const quarter=(p,q)=>p.map(s=>({p:turn(s.p,q),c:s.c}));
   const layout=style==='fan'&&pick([[2,3,1,0],[0,0,0,0],[0,2,2,0],[0,1,3,2]]);
   // geo: one 2x2 tile, rotated into a symmetric 4x4 block
@@ -5568,6 +5650,8 @@ function design(style){
 let list=[],busy=false;
 const remember=d=>{used.add(d.key);looks.push(d.sig);looks=looks.slice(-400);try{localStorage.setItem('sp-used',JSON.stringify([...used]));localStorage.setItem('sp-looks',JSON.stringify(looks));}catch(e){}};
 const sealed=(svg,w)=>svg.replace(/(<g id="Pattern">[\s\S]*)/,g=>g.replace(/<path fill="(#\w+)"/g,(m,c)=>c===svg.match(/<path fill="(#\w+)"/)[1]?m:`<path stroke="${c}" stroke-width="${w}" fill="${c}"`));
+const snap=d=>{const o={};['b','block','spec','key','sig','pal','n','ang','gap','title'].forEach(k=>o[k]=d[k]);return o;};
+const keep=d=>{(d.hist=d.hist||[]).push(snap(d));if(d.hist.length>20)d.hist.shift();if(d.un)d.un.disabled=false;};
 function card(d){
   const el=document.createElement('div'),img=new Image();
   const draw=()=>{URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(new Blob([sealed((r=>toSvg(r.sh,r.pal,d.size,r.tx))(render(d)),d.size/900)],{type:'image/svg+xml'}));};
@@ -5575,33 +5659,35 @@ function card(d){
   el.innerHTML=`<div class="spTop"><label class="spCheck"><input type="checkbox" checked> ${d.style}</label><label class="spCheck"><input type="checkbox" class="bx"> Title box</label></div>
   <select class="n" title="Pattern size">${opt(DENSITY.map(v=>[v,v+' × '+v+(v===4?' (large)':v===24?' (small)':'')]),d.n)}</select>
   <select class="a" title="Angle">${opt(ANGLE_OPTS,d.ang)}</select><select class="g">${opt(GAPS,d.gap)}</select>
-  <button class="re">Regenerate</button><button class="col">Change color</button><button class="del">Delete</button>`;
+  <button class="re">Regenerate</button><button class="un" disabled>Undo</button><button class="col">Change color</button><button class="del">Delete</button>`;
   el.prepend(img);
-  el.querySelector('.n').onchange=e=>{d.n=+e.target.value;draw();};
-  el.querySelector('.col').onclick=()=>{let p;do{p=palette($('spColor').value);}while(p===d.pal);d.pal=p;draw();};
-  const bx=el.querySelector('.bx');bx.checked=!!d.title;bx.onchange=()=>{d.title=bx.checked;draw();};
-  el.querySelector('.a').onchange=e=>{d.ang=e.target.value;draw();};
-  el.querySelector('.g').onchange=e=>{d.gap=+e.target.value;draw();};
+  el.querySelector('.n').onchange=e=>{keep(d);d.n=+e.target.value;draw();};
+  el.querySelector('.col').onclick=()=>{keep(d);let p;do{p=palette($('spColor').value,d.style);}while(p===d.pal&&!(d.style==='darkfloral'&&$('spColor').value==='bw'));d.pal=p;draw();};
+  const bx=el.querySelector('.bx');bx.checked=!!d.title;bx.onchange=()=>{keep(d);d.title=bx.checked;draw();};
+  el.querySelector('.a').onchange=e=>{keep(d);d.ang=e.target.value;draw();};
+  el.querySelector('.g').onchange=e=>{keep(d);d.gap=+e.target.value;draw();};
   d.sync=()=>{el.querySelector('.n').value=d.n;const a=el.querySelector('.a'),g=el.querySelector('.g');a.value=d.ang;g.value=d.gap;el.querySelector('.bx').checked=!!d.title;a.disabled=!!d.spec;g.disabled=!canGap(d.style);g.title=g.disabled?'Not available: lines in this style must stay connected':'';};
   d.redo=()=>{
     const others=looks.concat(list.map(x=>x.sig));
     for(let t=0;t<60;t++){const nd=design(d.style),sig=look(nd);
       if(used.has(nd.key)||others.some(x=>alike(x,sig)))continue;
-      Object.assign(d,nd,{sig});draw();return true;}
+      keep(d);Object.assign(d,nd,{sig});draw();return true;}
     return false;
   };
   el.querySelector('.re').onclick=()=>{if(!d.redo())$('spMsg').textContent='No more clearly different designs found for this style.';};
+  d.un=el.querySelector('.un');d.un.disabled=!(d.hist&&d.hist.length);
+  d.un.onclick=()=>{if(!d.hist||!d.hist.length)return;Object.assign(d,d.hist.pop());d.un.disabled=!d.hist.length;d.sync();draw();};
   el.querySelector('.del').onclick=()=>{list=list.filter(x=>x!==d);el.remove();};
   d.box=el.querySelector('input');d.draw=draw;d.sync();draw();$('spGrid').appendChild(el);
 }
 function generate(){
   if(busy)return;list=[];$('spGrid').innerHTML='';
   const count=Math.min(200,Math.max(1,+$('spCount').value||1)),seen=looks.slice();
-  const styles=['weave','geo','leaf','drop','shippo','flower','arrow','mandala','diamond','fan','border','plaid','waves','meander','hexagon','crackle','confetti','botanic','bauhaus','trellis','burst','ditsy','arch','ogee','petals','damask','stitch','blossom'],start=int(0,27);
+  const styles=['weave','geo','leaf','drop','shippo','flower','arrow','mandala','diamond','fan','border','plaid','waves','meander','hexagon','crackle','confetti','botanic','bauhaus','trellis','burst','ditsy','arch','ogee','petals','damask','stitch','blossom','terrazzo','memphis','cube','islamic','gingham','houndstooth','polka','stripe','contour','blob','boho','zebra','tiger','cow','tropical','christmas','eid','kids','food','groovy','doodle','darkfloral','landscape','swiss','artdeco','folk','valentine','spring'],start=int(0,55);
   for(let t=0;list.length<count&&t<count*30;t++){
     const d=design($('spStyle').value||styles[(start+t)%styles.length]),sig=look(d);
     if(used.has(d.key)||seen.some(x=>alike(x,sig)))continue;
-    seen.push(sig);Object.assign(d,{sig,pal:palette($('spColor').value),n:+$('spDensity').value,ang:$('spAngle').value,gap:+$('spGap').value,title:$('spTitle').checked,size:+$('spSize').value});
+    seen.push(sig);Object.assign(d,{sig,pal:palette($('spColor').value,d.style),n:+$('spDensity').value,ang:$('spAngle').value,gap:+$('spGap').value,title:$('spTitle').checked,size:+$('spSize').value});
     list.push(d);card(d);
   }
   $('spMsg').textContent=list.length+' previews ready.'+(list.length<count?' No more clearly different designs found for this choice.':'');
@@ -5616,7 +5702,7 @@ async function save(dir){
       if(stop)break;
       d.size=+$('spSize').value;
       const {sh,tx,pal}=render(d),svg=toSvg(sh,pal,d.size,tx),eps=toEps(sh,pal,d.size,tx),name='pattern-'+d.key;
-      const files=[['eps',new Blob([eps],{type:'application/postscript'})],['jpg',await toJpg(sealed(svg,1.5),d.size)]];
+      const files=[...($('spPdf').checked?[['pdf',new Blob([toPdf(sh,pal,d.size,tx)],{type:'application/pdf'})]]:[]),['eps',new Blob([eps],{type:'application/postscript'})],['jpg',await toJpg(sealed(svg,1.5),d.size)]];
       for(const[ext,blob]of files){
         if(dir){const w=await(await dir.getFileHandle(name+'.'+ext,{create:true})).createWritable();await w.write(blob);await w.close();}
         else zip.push({name:name+'.'+ext,bytes:new Uint8Array(await blob.arrayBuffer())});
@@ -5634,14 +5720,24 @@ async function save(dir){
   }catch(e){$('spMsg').textContent='Error: '+e.message;}
   busy=false;
 }
-const applyAll=()=>list.forEach(d=>{d.n=+$('spDensity').value;d.ang=$('spAngle').value;d.gap=+$('spGap').value;d.sync();d.draw();});
+const applyAll=()=>list.forEach(d=>{keep(d);d.n=+$('spDensity').value;d.ang=$('spAngle').value;d.gap=+$('spGap').value;d.sync();d.draw();});
 $('spAngle').innerHTML=opt(ANGLE_OPTS,'0');$('spGap').innerHTML=opt(GAPS,0);
 const redraw=()=>list.forEach(d=>d.title&&d.draw());
 let wait;['spText','spBoxPos','spBoxH','spBoxW','spFont','spBoxColor','spTextColor'].forEach(id=>$(id).oninput=()=>{clearTimeout(wait);wait=setTimeout(()=>{redraw();
   if(/[^\x20-\x7e]/.test($('spText').value))$('spMsg').textContent='Use English letters and numbers only. Other characters will not show correctly in the EPS.';},250);});
-$('spTitle').onchange=()=>list.forEach(d=>{d.title=$('spTitle').checked;d.sync();d.draw();});
+$('spTitle').onchange=()=>list.forEach(d=>{keep(d);d.title=$('spTitle').checked;d.sync();d.draw();});
 $('spDensity').onchange=$('spAngle').onchange=$('spGap').onchange=applyAll;
 $('spRedo').onclick=()=>{if(busy)return;const sel=list.filter(d=>d.box.checked),n=sel.filter(d=>d.redo()).length;$('spMsg').textContent=n+' of '+sel.length+' ticked designs regenerated.';};
+const FAV=['spStyle','spColor','spCount','spDensity','spAngle','spGap','spSize','spPdf','spTitle','spText','spBoxPos','spBoxH','spBoxW','spFont','spBoxColor','spTextColor'];
+let favs={};try{favs=JSON.parse(localStorage.getItem('sp-favs')||'{}');}catch(e){}
+const showFavs=sel=>{const f=$('spFavList');f.innerHTML='';Object.keys(favs).forEach(n=>f.add(new Option(n,n,false,n===sel)));};
+const storeFavs=()=>{try{localStorage.setItem('sp-favs',JSON.stringify(favs));return true;}catch(e){$('spMsg').textContent='Could not save: browser storage is full or blocked.';return false;}};
+$('spFavSave').onclick=()=>{const n=$('spFavName').value.trim()||$('spStyle').selectedOptions[0].text;
+  favs[n]=Object.fromEntries(FAV.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));if(storeFavs()){showFavs(n);$('spMsg').textContent='Saved favorite: '+n;}};
+$('spFavLoad').onclick=()=>{const v=favs[$('spFavList').value];if(!v)return;FAV.forEach(id=>{if(id in v)$(id)[$(id).type==='checkbox'?'checked':'value']=v[id];});
+  list.forEach(d=>{keep(d);d.n=+v.spDensity;d.ang=v.spAngle;d.gap=+v.spGap;d.title=v.spTitle;d.sync();d.draw();});$('spMsg').textContent='Loaded: '+$('spFavList').value;};
+$('spFavDel').onclick=()=>{delete favs[$('spFavList').value];storeFavs();showFavs();};
+showFavs();
 $('spOpen').onclick=()=>$('spBox').style.display='block';
 $('spClose').onclick=()=>$('spBox').style.display='none';
 $('spStop').onclick=()=>stop=true;
