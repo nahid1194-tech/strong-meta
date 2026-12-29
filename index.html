@@ -5624,9 +5624,10 @@ function look(d){
   const px=g.getImageData(0,0,64,64).data;let t='';for(let i=0;i<px.length;i+=4)t+=px[i]<128?'1':'0';
   return d.style+':'+t.replace(/[01]{4}/g,n=>parseInt(n,2).toString(16));
 }
+const bitCache=new Map();
 function alike(a,b){
   if(a.split(':')[0]!==b.split(':')[0])return false;
-  const bits=v=>[...v.split(':')[1]].map(h=>parseInt(h,16).toString(2).padStart(4,'0')).join('');
+  const bits=v=>bitCache.get(v)||bitCache.set(v,[...v.split(':')[1]].map(h=>parseInt(h,16).toString(2).padStart(4,'0')).join('')).get(v);
   const x=bits(a),y=bits(b);let diff=0,any=0;
   for(let i=0;i<4096;i++){if(x[i]!==y[i])diff++;if(x[i]==='1'||y[i]==='1')any++;}
   return diff/(any||1)<.2;
@@ -5684,10 +5685,10 @@ function generate(){
   if(busy)return;list=[];$('spGrid').innerHTML='';
   const count=Math.min(200,Math.max(1,+$('spCount').value||1)),seen=looks.slice();
   const styles=['weave','geo','leaf','drop','shippo','flower','arrow','mandala','diamond','fan','border','plaid','waves','meander','hexagon','crackle','confetti','botanic','bauhaus','trellis','burst','ditsy','arch','ogee','petals','damask','stitch','blossom','terrazzo','memphis','cube','islamic','gingham','houndstooth','polka','stripe','contour','blob','boho','zebra','tiger','cow','tropical','christmas','eid','kids','food','groovy','doodle','darkfloral','landscape','swiss','artdeco','folk','valentine','spring'],start=int(0,55);
-  for(let t=0;list.length<count&&t<count*30;t++){
+  for(let t=0,miss=0;list.length<count&&miss<80;t++,miss++){
     const d=design($('spStyle').value||styles[(start+t)%styles.length]),sig=look(d);
     if(used.has(d.key)||seen.some(x=>alike(x,sig)))continue;
-    seen.push(sig);Object.assign(d,{sig,pal:palette($('spColor').value,d.style),n:+$('spDensity').value,ang:$('spAngle').value,gap:+$('spGap').value,title:$('spTitle').checked,size:+$('spSize').value});
+    miss=0;seen.push(sig);Object.assign(d,{sig,pal:palette($('spColor').value,d.style),n:+$('spDensity').value,ang:$('spAngle').value,gap:+$('spGap').value,title:$('spTitle').checked,size:+$('spSize').value});
     list.push(d);card(d);
   }
   $('spMsg').textContent=list.length+' previews ready.'+(list.length<count?' No more clearly different designs found for this choice.':'');
@@ -5701,7 +5702,7 @@ async function save(dir){
     for(const d of chosen){
       if(stop)break;
       d.size=+$('spSize').value;
-      const {sh,tx,pal}=render(d),svg=toSvg(sh,pal,d.size,tx),eps=toEps(sh,pal,d.size,tx),name='pattern-'+d.key;
+      const {sh,tx,pal}=render(d),svg=toSvg(sh,pal,d.size,tx),eps=toEps(sh,pal,d.size,tx),name='p-'+d.key;
       const files=[...($('spPdf').checked?[['pdf',new Blob([toPdf(sh,pal,d.size,tx)],{type:'application/pdf'})]]:[]),['eps',new Blob([eps],{type:'application/postscript'})],['jpg',await toJpg(sealed(svg,1.5),d.size)]];
       for(const[ext,blob]of files){
         if(dir){const w=await(await dir.getFileHandle(name+'.'+ext,{create:true})).createWritable();await w.write(blob);await w.close();}
