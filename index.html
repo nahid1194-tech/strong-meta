@@ -2691,7 +2691,7 @@
   // encodeSourceToPng() below caps the longest side at MAX_DIM (plenty for
   // metadata/prompt generation and within every provider\'s effective vision
   // limits) and encodes via the non-blocking canvas.toBlob() instead.
-  const NORMALIZE_MAX_DIM = 3072;
+  const NORMALIZE_MAX_DIM = 1280;
 
   // Detects transparent/white/solid-color backgrounds by actually sampling
   // pixels — not by guessing from file type (every normalized image becomes
@@ -2737,13 +2737,17 @@
         const ctx = canvas.getContext('2d');
         ctx.drawImage(source,0,0,w,h);
         const bgType = detectBackground(ctx, w, h);
+        const px = ctx.getImageData(0,0,w,h).data;
+        let seeThrough = false;
+        for(let i=3;i<px.length;i+=4){ if(px[i]<250){ seeThrough = true; break; } }
+        const outType = seeThrough ? 'image/png' : 'image/jpeg';
         canvas.toBlob(blob=>{
           if(!blob){ reject(new Error('Canvas encode failed')); return; }
           const reader = new FileReader();
-          reader.onload = ()=> resolve({dataUrl:reader.result, base64:reader.result.split(',')[1], mimeType:'image/png', bgType:bgType});
+          reader.onload = ()=> resolve({dataUrl:reader.result, base64:reader.result.split(',')[1], mimeType:outType, bgType:bgType});
           reader.onerror = ()=> reject(new Error('Blob read failed'));
           reader.readAsDataURL(blob);
-        }, 'image/png');
+        }, outType, 0.86);
       }catch(e){ reject(e); }
     });
   }
@@ -3035,22 +3039,32 @@
   // can't be loaded or can't parse this particular file (some very old/exotic
   // EPS variants use PostScript features Ghostscript itself can't parse either
   // — rare, but extractEpsPreview() is kept as a fallback for exactly that case).
+  // Ghostscript resolution that makes the longest side about 1024 px.
+  function epsPreviewDpi(buf){
+    let start = 0;
+    if(buf.length>30 && buf[0]===0xC5 && buf[1]===0xD0) start = new DataView(buf.buffer, buf.byteOffset).getUint32(4,true);
+    const head = String.fromCharCode.apply(null, buf.subarray(start, start+8192));
+    const m = head.match(/%%BoundingBox:\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)/);
+    const side = m ? Math.max(m[3]-m[1], m[4]-m[2]) : 0;
+    return side>0 ? Math.max(2, Math.min(300, Math.round(72*1024/side))) : 72;
+  }
+
   async function renderEpsWithGhostscript(file){
     const gs = await loadGhostscript();
     const buf = new Uint8Array(await fileToArrayBuffer(file));
     gs.FS.writeFile('/input.eps', buf);
     try{
-      gs.callMain(['-sDEVICE=png16m', '-dEPSCrop', '-dBATCH', '-dNOPAUSE', '-r200', '-o', '/output.png', '/input.eps']);
+      gs.callMain(['-sDEVICE=jpeg', '-dJPEGQ=86', '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4', '-dEPSCrop', '-dBATCH', '-dNOPAUSE', '-r'+epsPreviewDpi(buf), '-o', '/output.png', '/input.eps']);
       const out = gs.FS.readFile('/output.png');
       if(!out || out.length===0) throw new Error('Ghostscript produced no output');
-      const blob = new Blob([out], {type:'image/png'});
+      const blob = new Blob([out], {type:'image/jpeg'});
       const dataUrl = await new Promise((resolve,reject)=>{
         const reader = new FileReader();
         reader.onload = ()=>resolve(reader.result);
         reader.onerror = ()=>reject(new Error('Blob read failed'));
         reader.readAsDataURL(blob);
       });
-      return { dataUrl, base64: dataUrl.split(',')[1], mimeType:'image/png' };
+      return { dataUrl, base64: dataUrl.split(',')[1], mimeType:'image/jpeg' };
     }finally{
       // clean up the virtual FS so memory doesn't grow across a big batch
       try{ gs.FS.unlink('/input.eps'); }catch(e){}
@@ -3938,7 +3952,7 @@
         lastErr = e;
         const rateLimited = isRateLimitError(e);
         const dailyLimit = rateLimited && /per ?day|daily/i.test(e.message);
-        setSlotCooldown(readySlot, Date.now() + (dailyLimit ? 60*60*1000 : (rateLimited ? parseRetryAfterMs(e) : 8000)));
+        setSlotCooldown(readySlot, Date.now() + (dailyLimit || e.status===404 ? 60*60*1000 : (rateLimited ? parseRetryAfterMs(e) : 8000)));
         refreshKeyStatus(keyObj, rateLimited ? 'ratelimit' : 'error', e);
         if(!rateLimited){
           const badKey = e.status===401 || /api key (not valid|expired)/i.test(e.message);
@@ -4141,15 +4155,15 @@
     p += '- Where relevant, weave in specific lighting, background, focus/depth of field, camera angle, and movement — but don\'t use any links, specific camera/lens model names, or trademarks, and don\'t repeat any word or phrase.\n';
     p += '- Keep it to approximately '+descLen+' characters.\n';
     p += 'KEYWORDS rules (ONE shared list used across Adobe Stock, Shutterstock, Magnific, and Vecteezy):\n';
-    p += '- KEYWORD COUNT CONTROL: The user selected exactly '+kwCount+' keywords. Return EXACTLY '+kwCount+' unique, relevant keywords. Count the final array before responding. If there are too many, remove the weakest; if there are too few, add additional relevant keywords supported by the image. Never use filler just to reach the number.\n';
+    p += '- KEYWORD COUNT CONTROL: The user selected exactly '+kwCount+' keywords. Return up to '+kwCount+' unique keywords, and only ones that truly match the image; fewer is better than a weak match. Count the final array before responding. If there are too many, remove the weakest; if there are too few, stop there. Never use filler just to reach the number.\n';
     p += '- Order matters: the first 5-10 keywords must be the single most relevant, primary search terms a buyer would actually type — put those before anything broader.\n';
-    p += '- Build a balanced keyword list from: (1) exact main subject and action, (2) important visible objects/people, (3) setting and environment, (4) visual medium/style where relevant, and (5) accurate concepts or use cases supported by the image.\n';
+    p += '- Build a balanced keyword list from: (1) exact main subject and action, (2) important visible objects/people, (3) setting and environment, (4) visual medium/style where relevant, and (5) the pattern type, shapes and colors you can actually see. Do not guess holidays, places, materials, uses or emotions that the image does not clearly show.\n';
     p += '- Put the strongest buyer search terms first. The first 10 should closely match the main subject, action, and defining details; include important title concepts near the beginning.\n';
     p += '- Prefer concise single-word keywords, but use a short multi-word phrase when it is a genuine, commonly searched concept that loses meaning if split (for example: "pumpkin soup", "healthy eating", "online chat", "social media", "message bubble"). Do not combine many unrelated terms into one phrase.\n';
     p += '- Include relevant visual details such as dominant color, material, composition, lighting, background, camera angle, or focus only when useful for search and genuinely visible. For photos, include accurate scene/action/concept terms; for illustrations and vectors, include the correct medium and visual style.\n';
     p += '- Think like a buyer — choose words and short phrases someone would actually search for to find this exact asset. Do not add broad concepts just to fill the count.\n';
     p += '- Include the important words and concepts from the title within the first 10 keywords.\n';
-    p += '- NEVER use generic or file-type keywords such as vector, eps, ai, svg, jpg, png, illustration, image, design, graphic, art, clipart, photo, picture, stock, file, download, free, premium, or any phrase containing them. This overrides every other keyword rule. Use specific words about the subject, action, setting, color, mood and concept instead. No brand or trademark names.\n';
+    p += '- NEVER use generic or file-type keywords such as vector, eps, ai, svg, jpg, png, illustration, image, design, graphic, art, clipart, photo, picture, stock, file, download, free, premium, template, idea, concept, element, object, creative, style, or any phrase containing file-type words, template, idea or concept. This overrides every other keyword rule. Use specific words about the subject, action, setting and color instead. No brand or trademark names.\n';
     p += '- Only give keywords directly relevant to the image. Use each keyword only once, never repeat a keyword, and don\'t include any trademark/brand/personal info.\n';
     p += '- Write everything in a single language (English) — don\'t mix multiple languages.\n';
     if(negOn && negWords.trim()) p += '- Don\'t use these words anywhere: '+negWords+'\n';
@@ -4269,7 +4283,8 @@
   }
 
   // Generic / file-type words that add nothing to search. A phrase containing one is dropped too.
-  const BANNED_KEYWORD = /\b(vectors?|eps|ai|svg|jpe?g|png|illustrations?|illustrator|images?|designs?|designer|graphics?|art|artwork|clip ?art|pictures?|photos?|stock|files?|format|download|free|premium)\b/i;
+  const BANNED_KEYWORD = /\b(vectors?|eps|ai|svg|jpe?g|png|illustrations?|illustrator|images?|designs?|designer|graphics?|art|artwork|clip ?art|pictures?|photos?|stock|files?|format|download|free|premium|templates?|ideas?|concepts?|conceptual)\b/i;
+  const BANNED_SINGLE = /^(elements?|objects?|creative|creativity|style)$/i;
 
   function enforceKeywordCount(keywords, target, title, description){
     const out = [];
@@ -4278,19 +4293,13 @@
       const w = String(value || '').trim().replace(/^[,.;:]+|[,.;:]+$/g,'');
       if(!w || w.split(/\s+/).length > 3 || w.length > 50) return;
       if(/^(a|an|the|and|or|of|to|in|on|at|by|as|with|without|for|from|is|are|its|his|her)$/i.test(w)) return;
-      if(BANNED_KEYWORD.test(w)) return;
+      if(BANNED_KEYWORD.test(w) || BANNED_SINGLE.test(w)) return;
       const key = w.toLowerCase();
       if(seen.has(key)) return;
       seen.add(key);
       out.push(w);
     };
     (Array.isArray(keywords) ? keywords : []).forEach(add);
-    // If AI returns fewer than requested, use unused single words already
-    // present in its own title/description instead of inventing new concepts.
-    if(out.length < target){
-      String(title || '').split(/[^A-Za-z0-9]+/).filter(Boolean).forEach(add);
-      String(description || '').split(/[^A-Za-z0-9]+/).filter(Boolean).forEach(add);
-    }
     return out.slice(0, target);
   }
 
